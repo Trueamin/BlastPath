@@ -1,0 +1,22 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# SQLite snapshots & exports
+*.db
+*.db-wal
+*.db-shm
+blastpath-*.json
+blastpath-*.csv
+*.dot
+*.mmd
+
+# OS & editor files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlastPath — Attack-Path &amp; Min-Cut Defense Optimizer | Trueamin</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="warroom.css" />
+</head>
+<body>
+  <div class="wr-shell">
+    <header class="wr-top">
+      <div class="brand">
+        <div class="bat-crest" aria-label="Trueamin bat emblem">
+          <svg viewBox="0 0 120 52" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 4 Q17 1 36 4 C32 12 41 16 53 15 L54 2 L58 9 H62 L66 2 L67 15 C79 16 88 12 84 4 Q103 1 120 4 Q100 10 101 29 Q87 23 85 36 Q70 28 60 51 Q50 28 35 36 Q33 23 19 29 Q20 10 0 4Z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title"><span class="bp">BLAST</span>PATH <span style="color:#4b355c;">//</span> WAR ROOM</div>
+          <div class="brand-sub">ATTACK-PATH GRAPH ENGINE · YEN K-SHORTEST + EDMONDS-KARP MIN-CUT + MONTE CARLO · <span class="ta">TRUEAMIN</span></div>
+        </div>
+      </div>
+      <div class="top-right">
+        <div class="topo-pill" id="topoBadge">hybrid_corp</div>
+        <div class="risk-pill" id="riskBadge">CRITICAL · 85.7%</div>
+      </div>
+    </header>
+
+    <nav class="wr-nav" role="tablist">
+      <div class="tabs">
+        <button class="tab active" data-view="graph" type="button">[01] ATTACK GRAPH</button>
+        <button class="tab" data-view="paths" type="button">[02] K-SHORTEST PATHS</button>
+        <button class="tab" data-view="opt" type="button">[03] MIN-CUT OPTIMIZER</button>
+        <button class="tab" data-view="mc" type="button">[04] MONTE CARLO SIM</button>
+        <button class="tab" data-view="diff" type="button">[05] WHAT-IF &amp; DIFF</button>
+        <button class="tab" data-view="export" type="button">[06] TOPOLOGY &amp; EXPORT</button>
+      </div>
+      <div class="nav-actions">
+        <button class="btn emerald" id="autoPatchBtn" type="button">APPLY OPTIMAL PLAN</button>
+        <button class="btn" id="resetBtn" type="button">RESET PATCHES [R]</button>
+      </div>
+    </nav>
+
+    <main class="wr-body">
+      <section class="kpis">
+        <div class="kpi"><div class="kl">BREACH PROB (MC)</div><div class="kv" style="color:var(--crimson);" id="kBreach">0%</div><div class="ku" id="kRuns">1200 trials</div></div>
+        <div class="kpi am"><div class="kl">MAX-FLOW CAPACITY</div><div class="kv" style="color:var(--ember);" id="kFlow">0</div><div class="ku" id="kCut">0 min-cut edges</div></div>
+        <div class="kpi bl"><div class="kl">TOP K-SHORTEST</div><div class="kv" style="color:var(--cobalt);" id="kPaths">0</div><div class="ku" id="kBestPath">best 0%</div></div>
+        <div class="kpi or"><div class="kl">AVG HOPS TO CROWN</div><div class="kv" style="color:var(--orchid);" id="kHops">0</div><div class="ku">stochastic mean</div></div>
+        <div class="kpi em"><div class="kl">PATCHED EDGES</div><div class="kv" style="color:var(--emerald);" id="kPatched">0</div><div class="ku" id="kActive">0 active edges</div></div>
+        <div class="kpi"><div class="kl">OPTIMAL RESIDUAL</div><div class="kv" id="kRes">0%</div><div class="ku" id="kHours">0h budget</div></div>
+      </section>
+
+      <!-- [01] INTERACTIVE ATTACK GRAPH -->
+      <section class="view active" id="view-graph">
+        <div class="graph-layout">
+          <div class="card">
+            <div class="card-hdr">
+              <span>INTERACTIVE ATTACK GRAPH // CLICK ANY EDGE OR NODE TO PATCH</span>
+              <span class="sub" id="graphSub">0 nodes · 0 edges</span>
+            </div>
+            <svg class="attack-svg" id="attackSvg" viewBox="0 0 1000 520" role="img" aria-label="Interactive Attack Path Graph"></svg>
+            <div class="legend">
+              <span><i class="ld" style="background:#60a5fa;"></i>ENTRY</span>
+              <span><i class="ld" style="background:#ff3b5c;"></i>#1 ATTACK PATH / CROWN</span>
+              <span><i class="ld" style="background:#ff8a3d;"></i>MIN-CUT BOTTLENECK</span>
+              <span><i class="ld" style="background:#c084fc;"></i>IDENTITY / AD</span>
+              <span><i class="ld" style="background:#34d399;"></i>PATCHED / SEVERED</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span>INSPECTOR &amp; PATCH ACTION</span><span class="sub" id="inspType">SELECT</span></div>
+            <div class="insp-box" id="inspBox">Click any directed attack edge to inspect exploit probability, MITRE technique, engineering fix hours, and toggle its patch live. Click a node to inspect Monte Carlo compromise risk or isolate it.</div>
+            <div style="display:flex;gap:7px;margin-bottom:12px;" id="inspBtns"></div>
+            <div class="card-hdr"><span>CROWN JEWEL RISK</span><span class="sub">MC %</span></div>
+            <div id="crownBars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- [02] YEN'S K-SHORTEST ATTACK PATHS -->
+      <section class="view" id="view-paths">
+        <div class="card">
+          <div class="card-hdr"><span>YEN'S K-SHORTEST LOOPLESS ATTACK CHAINS (COST = -ln(p))</span><span class="sub" id="pathsSub">0 chains</span></div>
+          <div class="tbl-wrap">
+            <table class="bp-tbl">
+              <thead><tr><th>RANK</th><th>JOINT PROB</th><th>COST</th><th>HOPS</th><th>ATTACK CHAIN</th><th>WEAKEST LINK</th><th>MITRE</th><th>ACTION</th></tr></thead>
+              <tbody id="pathsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- [03] MIN-CUT & GREEDY ROI OPTIMIZER -->
+      <section class="view" id="view-opt">
+        <div class="card" style="margin-bottom:11px;">
+          <div class="card-hdr">
+            <span>BUDGETED GREEDY REMEDIATION OPTIMIZER</span>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="sub">BUDGET: <b id="budgetVal" style="color:var(--emerald);">16h</b></span>
+              <input type="range" id="budgetSlider" min="4" max="36" step="2" value="16" style="width:140px;accent-color:var(--emerald);" />
+              <button class="btn emerald sm" id="applyOptBtn2" type="button">APPLY PLAN</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div><canvas class="chart-cv" id="optWaterfall" width="660" height="220"></canvas></div>
+            <div class="tbl-wrap" style="max-height:220px;">
+              <table class="bp-tbl">
+                <thead><tr><th>#</th><th>EDGE</th><th>HRS</th><th>Δ RISK</th><th>ROI/H</th><th>FIX</th></tr></thead>
+                <tbody id="optBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span>EXACT EDMONDS-KARP MINIMUM s-t CUT (THEORETICAL BOTTLENECK)</span><span class="sub" id="cutSub">cap 0</span></div>
+          <div class="tbl-wrap" style="max-height:230px;">
+            <table class="bp-tbl">
+              <thead><tr><th>EDGE</th><th>PIVOT</th><th>CAPACITY</th><th>HRS</th><th>MITRE</th><th>REMEDIATION</th><th>PATCH</th></tr></thead>
+              <tbody id="cutBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- [04] MONTE CARLO SIMULATION -->
+      <section class="view" id="view-mc">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-hdr"><span>BREACH PROBABILITY CONVERGENCE CURVE</span><span class="sub" id="mcConvSub">1200 runs</span></div>
+            <canvas class="chart-cv" id="mcConvCanvas" width="660" height="220"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span>HOPS TO COMPROMISE HISTOGRAM</span><span class="sub">DISTRIBUTION</span></div>
+            <canvas class="chart-cv" id="mcHistCanvas" width="660" height="220"></canvas>
+          </div>
+        </div>
+        <div class="card" style="margin-top:11px;">
+          <div class="card-hdr"><span>CHOKE-POINT CENTRALITY &amp; MONTE CARLO EDGE HEAT</span><span class="sub">TOP 10</span></div>
+          <div class="tbl-wrap" style="max-height:230px;">
+            <table class="bp-tbl">
+              <thead><tr><th>EDGE</th><th>PIVOT</th><th>PROB</th><th>MC HEAT %</th><th>K-PATH FREQ</th><th>MIN-CUT</th><th>SCORE</th></tr></thead>
+              <tbody id="chokeBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- [05] WHAT-IF & DIFF -->
+      <section class="view" id="view-diff">
+        <div class="diff-grid" id="diffCards"></div>
+        <div class="card">
+          <div class="card-hdr"><span>APPLIED PATCH LEDGER</span><span class="sub" id="diffSub">0 patches active</span></div>
+          <div class="tbl-wrap" style="max-height:260px;">
+            <table class="bp-tbl">
+              <thead><tr><th>EDGE</th><th>PIVOT</th><th>MITRE</th><th>HOURS</th><th>REMEDIATION</th><th>ACTION</th></tr></thead>
+              <tbody id="patchedBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- [06] TOPOLOGY & EXPORT -->
+      <section class="view" id="view-export">
+        <div class="card" style="margin-bottom:11px;">
+          <div class="card-hdr"><span>BUILT-IN ENTERPRISE LAB TOPOLOGIES</span><span class="sub">CLICK TO SWITCH</span></div>
+          <div class="grid-even" id="topoGrid"></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-hdr"><span>EXPORT REMEDIATION &amp; DIAGRAMS</span><span class="sub">6 FORMATS</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <a class="btn crimson" href="/api/export?format=md">REPORT .MD</a>
+              <a class="btn ember" href="/api/export?format=csv">PATCHES .CSV</a>
+              <a class="btn" href="/api/export?format=dot">GRAPHVIZ .DOT</a>
+              <a class="btn" href="/api/export?format=mmd">MERMAID .MMD</a>
+              <a class="btn" href="/api/export?format=sarif">SARIF 2.1.0</a>
+              <a class="btn" href="/api/export?format=json">FULL .JSON</a>
+            </div>
+            <label class="btn sm emerald" style="cursor:pointer;">
+              IMPORT CUSTOM JSON TOPOLOGY
+              <input type="file" id="importInput" accept=".json" style="display:none;" />
+            </label>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span>LIVE MERMAID PREVIEW</span><span class="sub">.mmd</span></div>
+            <pre class="code-box" id="mmdPreview"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wr-foot">
+      <div class="sig">
+        <svg viewBox="0 0 120 52" xmlns="http://www.w3.org/2000/svg"><path d="M0 4 Q17 1 36 4 C32 12 41 16 53 15 L54 2 L58 9 H62 L66 2 L67 15 C79 16 88 12 84 4 Q103 1 120 4 Q100 10 101 29 Q87 23 85 36 Q70 28 60 51 Q50 28 35 36 Q33 23 19 29 Q20 10 0 4Z"/></svg>
+        <span>TRUEAMIN // BLASTPATH v1.0.0</span>
+      </div>
+      <div>PURE PYTHON STDLIB GRAPH ENGINE · DIJKSTRA · YEN K-SHORTEST · EDMONDS-KARP · MONTE CARLO</div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="graph_view.js"></script>
+  <script src="charts.js"></script>
+  <script src="warroom.js"></script>
+</body>
+</html>
